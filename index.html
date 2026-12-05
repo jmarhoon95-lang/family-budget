@@ -2,335 +2,566 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Family Available Budget (BHD)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Family Hub — Budget & Grocery</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 650px; margin: 20px auto; padding: 0 16px; background: #f8fafc; color: #0f172a; }
-    .header-card { background: white; padding: 20px; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 20px; }
-    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .btn-group { display: flex; gap: 8px; align-items: center; }
-    .btn { background: #e2e8f0; color: #0f172a; border: none; padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
-    .btn:active { opacity: 0.85; }
-    .btn-active { background: #0f172a; color: #ffffff; }
-    .totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; text-align: center; }
-    .total-box { background: #f1f5f9; padding: 12px 8px; border-radius: 10px; }
-    .total-label { font-size: 12px; color: #64748b; }
-    .total-val { font-size: 1.15em; font-weight: 700; margin-top: 4px; }
-    
-    /* Cycle Progress Summary Pill */
-    .cycle-info { margin-top: 14px; padding-top: 12px; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #475569; }
-    .legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: #0f172a; }
-    .legend-tick { width: 3px; height: 14px; background: #0f172a; border-radius: 2px; display: inline-block; }
-
-    .section-title { font-size: 15px; font-weight: 700; color: #334155; margin: 20px 0 10px 4px; display: flex; justify-content: space-between; align-items: center; }
-    .cat-card { background: white; padding: 16px 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 12px; }
-    .saving-card { border-left: 4px solid #2563eb; }
-    .cat-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .cat-name { font-weight: 700; font-size: 16px; }
-    .cat-rem { font-weight: 700; font-size: 15px; white-space: nowrap; }
-    .cat-sub { display: flex; justify-content: space-between; font-size: 13px; color: #64748b; margin-top: 4px; }
-    
-    /* Progress Bar + Day Marker Line */
-    .bar-wrapper { position: relative; margin-top: 12px; padding: 3px 0; }
-    .bar-bg { background: #e2e8f0; height: 10px; border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
-    .day-marker {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 3px;
-      background: #0f172a;
-      border-radius: 2px;
-      transform: translateX(-50%);
-      box-shadow: 0 0 0 1.5px white;
-      z-index: 2;
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-light: #ccfbf1;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --amber: #d97706;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --border: #e2e8f0;
     }
 
-    .note { font-size: 12px; color: #64748b; margin-top: 8px; }
-    #status { font-size: 12px; color: #64748b; margin-top: 6px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+    header {
+      background: var(--card);
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .top-bar h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+    .top-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 11px; font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer;
+      transition: all 0.15s;
+    }
+    .icon-btn:active { opacity: 0.7; }
+    .icon-btn.pace-active {
+      background: #0f172a; color: #ffffff; border-color: #0f172a;
+    }
+
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tab-btn {
+      padding: 10px; border: 1px solid var(--border); background: var(--bg);
+      border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--muted);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+
+    .container { max-width: 540px; margin: 0 auto; padding: 16px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .card {
+      background: var(--card); border-radius: 14px; padding: 16px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .section-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+    }
+    .section-title {
+      font-size: 12px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.6px; color: var(--muted); margin-bottom: 8px;
+    }
+    .section-header .section-title { margin-bottom: 0; }
+
+    /* Hero Balance */
+    .hero { text-align: center; padding: 22px 16px; }
+    .cycle-pill {
+      display: inline-block; font-size: 11px; font-weight: 600;
+      color: var(--muted); background: var(--bg); border: 1px solid var(--border);
+      padding: 3px 10px; border-radius: 99px; margin-bottom: 6px;
+    }
+    .hero-amount { font-size: 34px; font-weight: 800; color: var(--green); margin: 4px 0; }
+    .hero-amount.warn { color: var(--amber); }
+    .hero-amount.danger { color: var(--red); }
+    .hero-sub { font-size: 13px; color: var(--muted); }
+    .safe-daily {
+      display: inline-block; margin-top: 10px; padding: 4px 10px;
+      background: var(--primary-light); color: var(--primary);
+      border-radius: 20px; font-size: 12px; font-weight: 600;
+    }
+
+    /* Progress Bar & Pace Marker */
+    .bar-wrap { position: relative; margin-top: 14px; padding-top: 6px; }
+    .bar-bg { width: 100%; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--green); border-radius: 99px; transition: width 0.3s ease; }
+    .bar-fill.warn { background: var(--amber); }
+    .bar-fill.danger { background: var(--red); }
+    .pace-marker {
+      position: absolute; top: 2px; width: 2px; height: 18px;
+      background: #0f172a; transform: translateX(-50%); z-index: 2;
+      border-radius: 2px;
+    }
+    .pace-row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: var(--muted); margin-top: 6px;
+    }
+    .pace-badge { font-weight: 700; }
+    .pace-badge.good { color: var(--green); }
+    .pace-badge.over { color: var(--red); }
+
+    /* Quick Summary Grid */
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 17px; font-weight: 700; margin-top: 2px; }
+
+    /* Category List */
+    .cat-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .cat-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .cat-item:first-child { padding-top: 0; }
+    .cat-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; gap: 8px; }
+    .cat-name { unicode-bidi: plaintext; }
+    .cat-note { font-size: 11px; color: var(--muted); margin-top: 2px; unicode-bidi: plaintext; }
+    .cat-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .cat-item .bar-wrap { margin-top: 6px; padding-top: 4px; }
+    .cat-item .bar-bg { height: 7px; }
+    .cat-item .pace-marker { top: 1px; height: 13px; }
+    .neg-val { color: var(--red); }
+
+    /* Pace Pill inside each category */
+    .cat-pace-box {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 6px; padding: 5px 8px; border-radius: 8px; font-size: 12px;
+    }
+    .cat-pace-box.ahead { background: var(--green-bg); color: var(--green); }
+    .cat-pace-box.behind { background: var(--red-bg); color: var(--red); }
+    .cat-pace-expected { font-size: 11px; opacity: 0.85; }
+    .cat-pace-diff { font-weight: 700; }
+
+    /* Grocery Form */
+    .grocery-form { display: flex; flex-direction: column; gap: 8px; }
+    .grocery-form input {
+      width: 100%; padding: 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 15px; outline: none; unicode-bidi: plaintext;
+    }
+    .grocery-form input:focus { border-color: var(--primary); }
+    .form-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .add-btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 10px;
+      padding: 0 20px; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .add-btn:active { opacity: 0.85; }
+
+    /* Grocery Items */
+    .groc-item {
+      display: flex; align-items: center; gap: 12px; padding: 12px 0;
+      border-bottom: 1px solid var(--border); cursor: pointer; user-select: none;
+    }
+    .groc-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .groc-item:first-child { padding-top: 0; }
+    .checkbox {
+      width: 24px; height: 24px; border-radius: 6px; border: 2px solid #cbd5e1;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      font-size: 14px; font-weight: bold; color: #fff;
+    }
+    .groc-item.bought .checkbox { background: var(--green); border-color: var(--green); }
+    .groc-item.bought .groc-title { text-decoration: line-through; color: var(--muted); }
+    .groc-title { font-size: 15px; font-weight: 600; unicode-bidi: plaintext; }
+    .groc-note { font-size: 12px; color: var(--muted); margin-top: 2px; unicode-bidi: plaintext; }
+
+    .bought-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .clear-btn {
+      background: none; border: none; color: var(--red); font-size: 12px;
+      font-weight: 700; cursor: pointer;
+    }
+    .empty-msg { text-align: center; color: var(--muted); font-size: 13px; padding: 14px 0; }
+    .status-bar { text-align: center; font-size: 11px; color: var(--muted); margin-top: 6px; }
   </style>
 </head>
 <body>
 
-  <div class="header-card">
-    <div class="header-top">
-      <h2 style="margin:0;">Monthly Budget Summary</h2>
-      <div class="btn-group">
-        <button id="paceToggleBtn" class="btn" onclick="togglePaceMode()">Today's Pace</button>
-        <button class="btn" onclick="loadBudget()">↻ Refresh</button>
+  <header>
+    <div class="top-bar">
+      <h1>Family Hub</h1>
+      <div class="top-actions">
+        <button class="icon-btn" id="pace-toggle-btn" onclick="togglePaceMode()">⏱ Pace View</button>
+        <button class="icon-btn" onclick="loadData()">↻</button>
       </div>
     </div>
-    <div id="status">Updating from Google Sheets...</div>
-    <div class="totals">
-      <div class="total-box">
-        <div class="total-label" id="lblBudget">Monthly Budget</div>
-        <div class="total-val" id="totBudget">0.000</div>
-      </div>
-      <div class="total-box">
-        <div class="total-label">Monthly Spent</div>
-        <div class="total-val" id="totSpent" style="color:#dc2626;">0.000</div>
-      </div>
-      <div class="total-box">
-        <div class="total-label" id="lblLeft">Available Left</div>
-        <div class="total-val" id="totLeft" style="color:#16a34a;">0.000</div>
-      </div>
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-budget" onclick="switchTab('budget')">💰 Budget</button>
+      <button class="tab-btn" id="tab-grocery" onclick="switchTab('grocery')">🛒 Grocery (<span id="groc-badge">0</span>)</button>
     </div>
-    <div class="cycle-info">
-      <span id="cycleText">Calculating month cycle...</span>
-      <span class="legend-item"><span class="legend-tick"></span> Today</span>
-    </div>
-  </div>
+  </header>
 
-  <div class="section-title">Monthly Categories</div>
-  <div id="monthlyList"></div>
+  <div class="container">
+    <!-- TAB 1: BUDGET VIEW -->
+    <div id="view-budget" class="view active">
+      <div class="section-title" id="hero-section-title">Monthly Available Budget</div>
+      <div class="card hero">
+        <div class="cycle-pill" id="b-cycle-dates">Cycle: 26th – 25th</div>
+        <div class="hero-amount" id="b-remaining">--.--- BHD</div>
+        <div class="hero-sub" id="b-subtitle">Loading budget...</div>
 
-  <div id="savingsSection" style="display:none;">
-    <div class="section-title">
-      <span>Saving Accounts</span>
-      <span id="totalSavingsLabel" style="font-size:13px; color:#2563eb;"></span>
+        <div class="bar-wrap">
+          <div class="pace-marker" id="b-pace-marker" style="left: 0%" title="Expected pace"></div>
+          <div class="bar-bg"><div class="bar-fill" id="b-main-bar" style="width: 0%"></div></div>
+        </div>
+        <div class="pace-row">
+          <span id="b-pace-expected">Time elapsed: --%</span>
+          <span class="pace-badge" id="b-pace-status">Calculating...</span>
+        </div>
+
+        <div class="safe-daily" id="b-daily">Calculating daily safe spend...</div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="stat-box">
+          <div class="stat-label" id="stat-1-label">Monthly Budget</div>
+          <div class="stat-val" id="b-total">--.--- BHD</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" id="stat-2-label">Monthly Spent</div>
+          <div class="stat-val" id="b-spent">--.--- BHD</div>
+        </div>
+      </div>
+
+      <div class="section-title">Monthly Categories</div>
+      <div class="card" id="b-monthly-list">
+        <div class="empty-msg">Loading monthly categories...</div>
+      </div>
+
+      <div class="section-title">Savings & Annual</div>
+      <div class="card" id="b-saving-list">
+        <div class="empty-msg">Loading savings...</div>
+      </div>
     </div>
-    <div id="savingsList"></div>
+
+    <!-- TAB 2: GROCERY LIST VIEW -->
+    <div id="view-grocery" class="view">
+      <div class="section-title">Add to Grocery List</div>
+      <div class="card">
+        <form class="grocery-form" onsubmit="addGrocery(event)">
+          <input type="text" id="g-item" placeholder="Item name (e.g., حليب، دجاج، Milk)" required />
+          <div class="form-row">
+            <input type="text" id="g-note" placeholder="Qty / Note (optional)" />
+            <button type="submit" class="add-btn">+ Add</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="section-title">To Buy (<span id="to-buy-count">0</span>)</div>
+      <div class="card" id="g-pending-list">
+        <div class="empty-msg">Nothing on the list yet!</div>
+      </div>
+
+      <div class="bought-header">
+        <span class="section-title" style="margin:0;">In Cart / Bought (<span id="bought-count">0</span>)</span>
+        <button class="clear-btn" onclick="clearBought()">Clear Done</button>
+      </div>
+      <div class="card" id="g-bought-list">
+        <div class="empty-msg">No checked items.</div>
+      </div>
+    </div>
+
+    <div class="status-bar" id="status-text">Connecting to Google Sheet...</div>
   </div>
 
   <script>
-    const SHEET_ID = "1dUrsIAW8fYUvzJ_z-7RulRSW3V3-vdbf0oWMMAiZZ_k";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx8d5_9kO3Ioujg2mqXaDbmKFibdZpbjWTeViyZecSUHMgv7-ZO5O7_IJi290-9ODJ_-g/exec";
     const CYCLE_START_DAY = 26;
-    let loadTimer = null;
-    let isPaceMode = false;
-    let parsedItems = [];
 
-    function getCycleProgress() {
+    let groceries = [];
+    let latestBudget = null;
+    let paceMode = false;
+
+    function fmtBHD(num) {
+      return Number(num || 0).toFixed(3) + " BHD";
+    }
+
+    // Calculate billing cycle (26th of month to 25th of next month)
+    function getCycleInfo() {
       const now = new Date();
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      
-      let cycleStart, cycleEnd;
+      let start, end;
+
       if (today.getDate() >= CYCLE_START_DAY) {
-        cycleStart = new Date(today.getFullYear(), today.getMonth(), CYCLE_START_DAY);
-        cycleEnd = new Date(today.getFullYear(), today.getMonth() + 1, CYCLE_START_DAY);
+        start = new Date(today.getFullYear(), today.getMonth(), CYCLE_START_DAY);
+        end = new Date(today.getFullYear(), today.getMonth() + 1, CYCLE_START_DAY - 1);
       } else {
-        cycleStart = new Date(today.getFullYear(), today.getMonth() - 1, CYCLE_START_DAY);
-        cycleEnd = new Date(today.getFullYear(), today.getMonth(), CYCLE_START_DAY);
+        start = new Date(today.getFullYear(), today.getMonth() - 1, CYCLE_START_DAY);
+        end = new Date(today.getFullYear(), today.getMonth(), CYCLE_START_DAY - 1);
       }
 
       const msPerDay = 1000 * 60 * 60 * 24;
-      const totalDays = Math.round((cycleEnd - cycleStart) / msPerDay);
-      const elapsedDays = Math.round((today - cycleStart) / msPerDay) + 1;
-      const daysLeft = Math.max(0, totalDays - elapsedDays);
-      const pct = Math.min(100, Math.max(0, (elapsedDays / totalDays) * 100));
+      const totalDays = Math.round((end - start) / msPerDay) + 1;
+      const elapsedDays = Math.round((today - start) / msPerDay) + 1;
+      const daysLeft = Math.max(1, totalDays - elapsedDays + 1);
+      const ratio = elapsedDays / totalDays;
+      const expectedPct = Math.min(100, Math.max(0, Math.round(ratio * 100)));
 
-      return { elapsedDays, totalDays, daysLeft, pct };
+      const fmtDate = d => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      return {
+        label: `${fmtDate(start)} – ${fmtDate(end)} (Day ${elapsedDays} of ${totalDays})`,
+        totalDays,
+        elapsedDays,
+        daysLeft,
+        ratio,
+        expectedPct
+      };
     }
 
     function togglePaceMode() {
-      isPaceMode = !isPaceMode;
-      const btn = document.getElementById("paceToggleBtn");
-      if (isPaceMode) {
-        btn.classList.add("btn-active");
-        btn.innerText = "Showing: Today's Pace";
-      } else {
-        btn.classList.remove("btn-active");
-        btn.innerText = "Today's Pace";
-      }
-      renderAll();
+      paceMode = !paceMode;
+      const btn = document.getElementById("pace-toggle-btn");
+      btn.classList.toggle("pace-active", paceMode);
+      btn.textContent = paceMode ? "⏱ Pace: ON" : "⏱ Pace View";
+      if (latestBudget) renderBudget(latestBudget);
     }
 
-    window.google = window.google || {};
-    window.google.visualization = window.google.visualization || {};
-    window.google.visualization.Query = {
-      setResponse: function(response) {
-        clearTimeout(loadTimer);
-        handleSheetData(response);
-      }
-    };
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("tab-" + tab).classList.add("active");
+      document.getElementById("view-" + tab).classList.add("active");
 
-    function loadBudget() {
-      const statusEl = document.getElementById("status");
-      statusEl.style.color = "#64748b";
-      statusEl.innerText = "Updating from Google Sheets...";
-
-      const cycle = getCycleProgress();
-      document.getElementById("cycleText").innerText =
-        `Day ${cycle.elapsedDays} of ${cycle.totalDays} (${cycle.daysLeft} days left • ${Math.round(cycle.pct)}%)`;
-
-      const oldScript = document.getElementById("gsheet-jsonp");
-      if (oldScript) oldScript.remove();
-
-      clearTimeout(loadTimer);
-      loadTimer = setTimeout(() => {
-        statusEl.style.color = "#dc2626";
-        statusEl.innerText = "Timed out. Open your Google Sheet > Share > set General Access to 'Anyone with the link'.";
-      }, 8000);
-
-      const script = document.createElement("script");
-      script.id = "gsheet-jsonp";
-      script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?gid=0&t=${Date.now()}`;
-      script.onerror = function() {
-        clearTimeout(loadTimer);
-        statusEl.style.color = "#dc2626";
-        statusEl.innerText = "Connection failed. Check internet or sheet sharing settings.";
-      };
-      document.body.appendChild(script);
+      // Show Pace toggle button only on Budget tab
+      document.getElementById("pace-toggle-btn").style.display = tab === "budget" ? "inline-block" : "none";
     }
 
-    function handleSheetData(response) {
-      const statusEl = document.getElementById("status");
+    async function loadData() {
+      const statusEl = document.getElementById("status-text");
+      statusEl.textContent = "Syncing with Google Sheet...";
       try {
-        if (response.status === "error") {
-          throw new Error(response.errors?.[0]?.detailed_message || "Sheet access denied");
-        }
-
-        const rows = response.table.rows || [];
-        parsedItems = [];
-
-        rows.forEach(r => {
-          const cells = r.c || [];
-          const category = cells[0] && cells[0].v !== null ? String(cells[0].v).trim() : "";
-          if (!category || category.toLowerCase() === "category") return;
-
-          const budget = cells[1] && typeof cells[1].v === "number" ? cells[1].v : (parseFloat(cells[1]?.v) || 0);
-          const spent = cells[2] && typeof cells[2].v === "number" ? cells[2].v : (parseFloat(cells[2]?.v) || 0);
-          const notes = cells[3] && cells[3].v !== null ? String(cells[3].v).trim() : "";
-          const left = (cells[4] && typeof cells[4].v === "number") ? cells[4].v : (budget - spent);
-          const type = cells[5] && cells[5].v !== null ? String(cells[5].v).trim().toLowerCase() : "monthly";
-          const isSaving = type.includes("saving") || type.includes("sinking") || type.includes("emergency");
-
-          parsedItems.push({ category, budget, spent, notes, left, isSaving });
-        });
-
-        renderAll();
-
-        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        statusEl.style.color = "#64748b";
-        statusEl.innerText = "Updated at " + now + " • Currency: BHD";
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+        latestBudget = data.budget;
+        renderBudget(latestBudget);
+        groceries = data.groceries || [];
+        renderGroceries();
+        const now = new Date();
+        statusEl.textContent = "Last updated: " + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       } catch (err) {
-        statusEl.style.color = "#dc2626";
-        statusEl.innerText = "Error: " + err.message;
+        statusEl.textContent = "Error syncing. Check your Script URL or internet connection.";
+        console.error(err);
       }
     }
 
-    function renderAll() {
-      const cycle = getCycleProgress();
-      const dayRatio = cycle.elapsedDays / cycle.totalDays;
+    function renderBudget(b) {
+      const cycle = getCycleInfo();
+      const pct = b.totalBudget > 0 ? Math.min(100, Math.round((b.totalSpent / b.totalBudget) * 100)) : 0;
+      const remEl = document.getElementById("b-remaining");
+      const barEl = document.getElementById("b-main-bar");
 
-      let monthlyBudget = 0;
-      let monthlySpent = 0;
-      let totalSavingsBalance = 0;
-      let hasSavings = false;
+      const expectedSpent = b.totalBudget * cycle.ratio;
+      const paceDiff = expectedSpent - b.totalSpent; // positive = ahead (saved), negative = behind (overspent)
 
-      const monthlyContainer = document.getElementById("monthlyList");
-      const savingsContainer = document.getElementById("savingsList");
-      monthlyContainer.innerHTML = "";
-      savingsContainer.innerHTML = "";
+      document.getElementById("b-cycle-dates").textContent = cycle.label;
+      barEl.style.width = pct + "%";
+      document.getElementById("b-pace-marker").style.left = cycle.expectedPct + "%";
+      document.getElementById("b-pace-expected").textContent = `Time elapsed: ${cycle.expectedPct}% (Expected: ${fmtBHD(expectedSpent)})`;
 
-      parsedItems.forEach(item => {
-        if (item.isSaving) {
-          hasSavings = true;
-          const balance = item.left;
-          totalSavingsBalance += balance;
+      const paceStatusEl = document.getElementById("b-pace-status");
+      if (paceDiff >= 0) {
+        paceStatusEl.textContent = `${fmtBHD(paceDiff)} ahead ✓`;
+        paceStatusEl.className = "pace-badge good";
+      } else {
+        paceStatusEl.textContent = `${fmtBHD(Math.abs(paceDiff))} behind`;
+        paceStatusEl.className = "pace-badge over";
+      }
 
-          const card = document.createElement("div");
-          card.className = "cat-card saving-card";
-          card.innerHTML = `
-            <div class="cat-top">
-              <span class="cat-name" dir="auto">${item.category}</span>
-              <span class="cat-rem" style="color:#2563eb;">
-                ${balance.toFixed(3)} BHD
-              </span>
-            </div>
-            ${item.notes ? `<div class="note" dir="auto">${item.notes}</div>` : ""}
-          `;
-          savingsContainer.appendChild(card);
+      remEl.className = "hero-amount";
+      barEl.className = "bar-fill";
+
+      if (paceMode) {
+        document.getElementById("hero-section-title").textContent = "Pace Status As Of Today";
+        if (paceDiff >= 0) {
+          remEl.textContent = `+${fmtBHD(paceDiff)}`;
+          document.getElementById("b-subtitle").textContent = `Ahead of budget pace (spent ${fmtBHD(b.totalSpent)} vs ${fmtBHD(expectedSpent)} allowed)`;
         } else {
-          monthlyBudget += item.budget;
-          monthlySpent += item.spent;
+          remEl.textContent = `-${fmtBHD(Math.abs(paceDiff))}`;
+          remEl.classList.add("danger");
+          document.getElementById("b-subtitle").textContent = `Behind budget pace (spent ${fmtBHD(b.totalSpent)} vs ${fmtBHD(expectedSpent)} allowed)`;
+        }
+        document.getElementById("stat-1-label").textContent = "Allowed Up To Today";
+        document.getElementById("b-total").textContent = fmtBHD(expectedSpent);
+        document.getElementById("stat-2-label").textContent = "Actual Spent";
+        document.getElementById("b-spent").textContent = fmtBHD(b.totalSpent);
+      } else {
+        document.getElementById("hero-section-title").textContent = "Monthly Available Budget";
+        remEl.textContent = fmtBHD(b.remaining);
+        document.getElementById("b-subtitle").textContent = `of ${fmtBHD(b.totalBudget)} remaining (${pct}% used)`;
+        document.getElementById("stat-1-label").textContent = "Monthly Budget";
+        document.getElementById("b-total").textContent = fmtBHD(b.totalBudget);
+        document.getElementById("stat-2-label").textContent = "Monthly Spent";
+        document.getElementById("b-spent").textContent = fmtBHD(b.totalSpent);
 
-          const pct = item.budget > 0 ? Math.min(100, Math.max(0, (item.spent / item.budget) * 100)) : 0;
-          let barColor = "#16a34a";
-          if (pct >= 90 || item.left < 0) barColor = "#dc2626";
-          else if (pct >= 70) barColor = "#f59e0b";
+        if (b.remaining < 0 || pct >= 90) {
+          remEl.classList.add("danger");
+        } else if (pct > cycle.expectedPct + 10 || pct >= 75) {
+          remEl.classList.add("warn");
+        }
+      }
 
-          let rightLabelHtml = "";
-          let subRightText = `Budget: ${item.budget.toFixed(3)} BHD`;
+      if (b.remaining < 0 || pct >= 90) {
+        barEl.classList.add("danger");
+      } else if (pct > cycle.expectedPct + 10 || pct >= 75) {
+        barEl.classList.add("warn");
+      }
 
-          if (isPaceMode) {
-            const todayBudget = item.budget * dayRatio;
-            const paceDiff = todayBudget - item.spent; // positive = under pace, negative = over pace
-            if (paceDiff >= 0) {
-              rightLabelHtml = `<span class="cat-rem" style="color:#16a34a;">+${paceDiff.toFixed(3)} BHD under pace</span>`;
-            } else {
-              rightLabelHtml = `<span class="cat-rem" style="color:#dc2626;">-${Math.abs(paceDiff).toFixed(3)} BHD over pace</span>`;
-            }
-            subRightText = `Today's Budget: ${todayBudget.toFixed(3)} BHD`;
-          } else {
-            rightLabelHtml = `
-              <span class="cat-rem" style="color:${item.left < 0 ? '#dc2626' : '#16a34a'}">
-                ${item.left.toFixed(3)} BHD left
-              </span>`;
-          }
+      const dailySafe = Math.max(0, b.remaining / cycle.daysLeft);
+      document.getElementById("b-daily").textContent =
+        `Safe to spend: ${fmtBHD(dailySafe)} / day (${cycle.daysLeft} days left)`;
 
-          const card = document.createElement("div");
-          card.className = "cat-card";
-          card.innerHTML = `
-            <div class="cat-top">
-              <span class="cat-name" dir="auto">${item.category}</span>
-              ${rightLabelHtml}
-            </div>
-            <div class="cat-sub">
-              <span>Spent: ${item.spent.toFixed(3)} BHD</span>
-              <span>${subRightText}</span>
-            </div>
-            <div class="bar-wrapper">
-              <div class="bar-bg">
-                <div class="bar-fill" style="width:${pct}%; background:${barColor};"></div>
+      const monthlyCats = b.categories.filter(c => c.type.toLowerCase() === "monthly");
+      const savingCats = b.categories.filter(c => c.type.toLowerCase() !== "monthly");
+
+      renderCategoryList("b-monthly-list", monthlyCats, "No monthly categories found.", cycle);
+      renderCategoryList("b-saving-list", savingCats, "No savings categories found.", null);
+    }
+
+    function renderCategoryList(elementId, list, emptyText, cycle) {
+      const container = document.getElementById(elementId);
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-msg">${emptyText}</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(c => {
+        const cPct = c.budget > 0 ? Math.min(100, Math.max(0, Math.round((c.spent / c.budget) * 100))) : 0;
+        let colorClass = "";
+        if (c.remaining < 0 || cPct >= 90) colorClass = "danger";
+        else if ((cycle && cPct > cycle.expectedPct + 10) || cPct >= 75) colorClass = "warn";
+
+        const markerHTML = cycle
+          ? `<div class="pace-marker" style="left:${cycle.expectedPct}%" title="Expected pace (${cycle.expectedPct}%)"></div>`
+          : "";
+
+        let rightHeadline = `<span class="${c.remaining < 0 ? 'neg-val' : ''}">${fmtBHD(c.remaining)} left</span>`;
+        let paceBoxHTML = "";
+
+        if (cycle) {
+          const catAllowedToday = c.budget * cycle.ratio;
+          const catPaceDiff = catAllowedToday - c.spent; // positive = ahead, negative = behind
+          const isAhead = catPaceDiff >= 0;
+
+          if (paceMode) {
+            rightHeadline = isAhead
+              ? `<span style="color:var(--green)">+${fmtBHD(catPaceDiff)} ahead</span>`
+              : `<span class="neg-val">-${fmtBHD(Math.abs(catPaceDiff))} behind</span>`;
+
+            paceBoxHTML = `
+              <div class="cat-pace-box ${isAhead ? 'ahead' : 'behind'}">
+                <span class="cat-pace-expected">Allowed by today: ${fmtBHD(catAllowedToday)}</span>
+                <span class="cat-pace-diff">${isAhead ? 'Ahead' : 'Behind'} by ${fmtBHD(Math.abs(catPaceDiff))}</span>
               </div>
-              <div class="day-marker" style="left:${cycle.pct}%;" title="Day ${cycle.elapsedDays} of ${cycle.totalDays}"></div>
+            `;
+          }
+        }
+
+        return `
+          <div class="cat-item">
+            <div class="cat-row">
+              <span class="cat-name">${escapeHTML(c.name)}</span>
+              ${rightHeadline}
             </div>
-            ${item.notes ? `<div class="note" dir="auto">${item.notes}</div>` : ""}
-          `;
-          monthlyContainer.appendChild(card);
-        }
-      });
+            ${c.notes ? `<div class="cat-note">${escapeHTML(c.notes)}</div>` : ''}
+            <div class="bar-wrap">
+              ${markerHTML}
+              <div class="bar-bg"><div class="bar-fill ${colorClass}" style="width:${cPct}%"></div></div>
+            </div>
+            <div class="cat-meta">
+              <span>Spent: ${fmtBHD(c.spent)} (${cPct}%)</span>
+              <span>Budget: ${fmtBHD(c.budget)}</span>
+            </div>
+            ${paceBoxHTML}
+          </div>
+        `;
+      }).join("");
+    }
 
-      // Update Top Summary Cards
-      document.getElementById("totSpent").innerText = monthlySpent.toFixed(3);
-      const leftEl = document.getElementById("totLeft");
+    function renderGroceries() {
+      const pending = groceries.filter(g => g.status !== "Bought");
+      const bought = groceries.filter(g => g.status === "Bought");
 
-      if (isPaceMode) {
-        const totalTodayBudget = monthlyBudget * dayRatio;
-        const totalPaceDiff = totalTodayBudget - monthlySpent;
+      document.getElementById("groc-badge").textContent = pending.length;
+      document.getElementById("to-buy-count").textContent = pending.length;
+      document.getElementById("bought-count").textContent = bought.length;
 
-        document.getElementById("lblBudget").innerText = "Today's Budget";
-        document.getElementById("totBudget").innerText = totalTodayBudget.toFixed(3);
-        document.getElementById("lblLeft").innerText = "Pace Status";
+      const pendingEl = document.getElementById("g-pending-list");
+      pendingEl.innerHTML = pending.length
+        ? pending.map(g => groceryRowHTML(g, false)).join("")
+        : `<div class="empty-msg">All items bought! Nothing left to buy.</div>`;
 
-        if (totalPaceDiff >= 0) {
-          leftEl.innerText = `+${totalPaceDiff.toFixed(3)} under`;
-          leftEl.style.color = "#16a34a";
-        } else {
-          leftEl.innerText = `-${Math.abs(totalPaceDiff).toFixed(3)} over`;
-          leftEl.style.color = "#dc2626";
-        }
-      } else {
-        const monthlyLeft = monthlyBudget - monthlySpent;
-        document.getElementById("lblBudget").innerText = "Monthly Budget";
-        document.getElementById("totBudget").innerText = monthlyBudget.toFixed(3);
-        document.getElementById("lblLeft").innerText = "Available Left";
+      const boughtEl = document.getElementById("g-bought-list");
+      boughtEl.innerHTML = bought.length
+        ? bought.map(g => groceryRowHTML(g, true)).join("")
+        : `<div class="empty-msg">Tap items above as you put them in your cart.</div>`;
+    }
 
-        leftEl.innerText = monthlyLeft.toFixed(3);
-        leftEl.style.color = monthlyLeft < 0 ? "#dc2626" : "#16a34a";
-      }
+    function groceryRowHTML(g, isBought) {
+      return `
+        <div class="groc-item ${isBought ? 'bought' : ''}" onclick="toggleGrocery('${g.id}')">
+          <div class="checkbox">${isBought ? '✓' : ''}</div>
+          <div>
+            <div class="groc-title">${escapeHTML(g.item)}</div>
+            ${g.note ? `<div class="groc-note">${escapeHTML(g.note)}</div>` : ''}
+          </div>
+        </div>
+      `;
+    }
 
-      // Show/Hide Saving Accounts Section
-      const savingsSection = document.getElementById("savingsSection");
-      if (hasSavings) {
-        savingsSection.style.display = "block";
-        document.getElementById("totalSavingsLabel").innerText = `Total Balance: ${totalSavingsBalance.toFixed(3)} BHD`;
-      } else {
-        savingsSection.style.display = "none";
+    async function addGrocery(e) {
+      e.preventDefault();
+      const itemInput = document.getElementById("g-item");
+      const noteInput = document.getElementById("g-note");
+      const item = itemInput.value.trim();
+      const note = noteInput.value.trim();
+      if (!item) return;
+
+      const newItem = { id: String(Date.now()), item, note, status: "Pending" };
+      groceries.push(newItem);
+      itemInput.value = "";
+      noteInput.value = "";
+      renderGroceries();
+
+      await sendPost({ action: "addGrocery", ...newItem });
+    }
+
+    async function toggleGrocery(id) {
+      const target = groceries.find(g => g.id === id);
+      if (!target) return;
+      target.status = target.status === "Bought" ? "Pending" : "Bought";
+      renderGroceries();
+
+      await sendPost({ action: "toggleGrocery", id: target.id, status: target.status });
+    }
+
+    async function clearBought() {
+      if (!groceries.some(g => g.status === "Bought")) return;
+      groceries = groceries.filter(g => g.status !== "Bought");
+      renderGroceries();
+
+      await sendPost({ action: "clearBought" });
+    }
+
+    async function sendPost(payload) {
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        console.error("Sync failed:", err);
       }
     }
 
-    window.onload = loadBudget;
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    loadData();
   </script>
 </body>
 </html>
