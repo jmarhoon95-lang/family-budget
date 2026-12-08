@@ -145,10 +145,11 @@
       border-radius: 10px; font-size: 15px; outline: none; unicode-bidi: plaintext;
     }
     .grocery-form input:focus { border-color: var(--primary); }
-    .form-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .form-row { display: grid; grid-template-columns: 82px 1fr auto; gap: 8px; }
+    .qty-input { text-align: center; font-weight: 600; }
     .add-btn {
       background: var(--primary); color: #fff; border: none; border-radius: 10px;
-      padding: 0 20px; font-size: 15px; font-weight: 600; cursor: pointer;
+      padding: 0 18px; font-size: 15px; font-weight: 600; cursor: pointer;
     }
     .add-btn:active { opacity: 0.85; }
 
@@ -189,11 +190,27 @@
     .groc-item.bought .checkbox { background: var(--green); border-color: var(--green); }
     .groc-item.bought .groc-title { text-decoration: line-through; color: var(--muted); }
     .groc-title { font-size: 15px; font-weight: 600; unicode-bidi: plaintext; }
+    .qty-tag {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      background: var(--primary-light); color: var(--primary);
+      padding: 1px 6px; border-radius: 5px; margin-inline-start: 4px;
+      vertical-align: middle;
+    }
     .groc-note { font-size: 12px; color: var(--muted); margin-top: 2px; unicode-bidi: plaintext; }
+    .groc-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
     .groc-avg-badge {
       font-size: 11px; font-weight: 600; color: var(--muted);
       background: var(--bg); border: 1px solid var(--border);
-      padding: 3px 7px; border-radius: 6px; white-space: nowrap; flex-shrink: 0;
+      padding: 3px 7px; border-radius: 6px; white-space: nowrap;
+    }
+    .groc-paid-badge {
+      font-size: 12px; font-weight: 700; color: var(--green);
+      background: var(--green-bg);
+      padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+    }
+    .edit-cart-btn {
+      font-size: 11px; color: var(--primary); background: none; border: none;
+      font-weight: 600; cursor: pointer; text-decoration: underline; padding: 0;
     }
 
     .bought-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
@@ -208,7 +225,13 @@
     }
     .checkout-btn:active { opacity: 0.85; }
 
-    /* Checkout Modal */
+    .cart-summary-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 12px; margin-top: 10px; border-top: 1px dashed var(--border);
+      font-size: 13px; font-weight: 700;
+    }
+
+    /* Add-to-Cart Modal */
     .modal-backdrop {
       display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
       z-index: 50; align-items: flex-end; justify-content: center;
@@ -222,45 +245,41 @@
     }
     .modal-top {
       display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
     }
-    .modal-top h2 { font-size: 17px; font-weight: 700; }
+    .modal-top h2 { font-size: 17px; font-weight: 700; unicode-bidi: plaintext; }
     .close-modal {
       background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
       padding: 4px 10px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .store-field { margin-bottom: 14px; }
-    .store-field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; }
-    .store-field input {
+    .modal-hint {
+      font-size: 12px; color: var(--primary); background: var(--primary-light);
+      padding: 6px 10px; border-radius: 8px; margin-bottom: 12px; font-weight: 600;
+    }
+    .modal-field { margin-bottom: 12px; }
+    .modal-field label {
+      display: block; font-size: 11px; font-weight: 700; color: var(--muted);
+      margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .modal-field input {
       width: 100%; padding: 11px 12px; border: 1px solid var(--border);
-      border-radius: 10px; font-size: 15px; outline: none; unicode-bidi: plaintext;
+      border-radius: 10px; font-size: 16px; outline: none; unicode-bidi: plaintext;
     }
-    .store-field input:focus { border-color: var(--primary); }
+    .modal-field input:focus { border-color: var(--primary); }
+    .modal-grid-2 { display: grid; grid-template-columns: 110px 1fr; gap: 10px; }
 
-    .checkout-row {
-      display: grid; grid-template-columns: 1fr 110px; gap: 10px; align-items: center;
-      padding: 10px 0; border-bottom: 1px solid var(--border);
+    .modal-footer {
+      margin-top: 14px; display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px;
     }
-    .checkout-row:last-child { border-bottom: none; }
-    .checkout-item-name { font-size: 14px; font-weight: 600; unicode-bidi: plaintext; }
-    .checkout-item-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .price-input {
-      width: 100%; padding: 9px 10px; border: 1px solid var(--border);
-      border-radius: 8px; font-size: 14px; font-weight: 600; text-align: right; outline: none;
+    .skip-btn {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer;
     }
-    .price-input:focus { border-color: var(--primary); }
-
-    .checkout-footer {
-      margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    .save-cart-btn {
+      background: var(--green); color: #fff; border: none; border-radius: 10px;
+      padding: 12px; font-size: 15px; font-weight: 700; cursor: pointer;
     }
-    .checkout-total-label { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
-    .checkout-total-val { font-size: 18px; font-weight: 800; color: var(--text); }
-    .save-history-btn {
-      background: var(--primary); color: #fff; border: none; border-radius: 10px;
-      padding: 12px 20px; font-size: 15px; font-weight: 700; cursor: pointer;
-    }
-    .save-history-btn:active { opacity: 0.85; }
+    .save-cart-btn:active, .skip-btn:active { opacity: 0.85; }
 
     .empty-msg { text-align: center; color: var(--muted); font-size: 13px; padding: 14px 0; }
     .status-bar { text-align: center; font-size: 11px; color: var(--muted); margin-top: 6px; }
@@ -335,7 +354,8 @@
             <div class="suggestions-box" id="g-suggestions"></div>
           </div>
           <div class="form-row">
-            <input type="text" id="g-note" placeholder="Qty / Note (optional)" />
+            <input type="text" id="g-qty" class="qty-input" value="1" placeholder="Qty" title="Quantity" />
+            <input type="text" id="g-note" placeholder="Note / Unit (e.g., 2L, kg)" />
             <button type="submit" class="add-btn">+ Add</button>
           </div>
         </form>
@@ -353,40 +373,53 @@
         <span class="section-title" style="margin:0;">In Cart / Bought (<span id="bought-count">0</span>)</span>
         <div class="bought-actions" id="bought-actions" style="display:none;">
           <button class="discard-btn" onclick="discardBought()">Discard</button>
-          <button class="checkout-btn" onclick="openCheckoutModal()">Save & Finish</button>
+          <button class="checkout-btn" onclick="saveCartToHistory()">Save to History</button>
         </div>
       </div>
-      <div class="card" id="g-bought-list">
-        <div class="empty-msg">Tap items above as you put them in your cart.</div>
+      <div class="card" id="g-bought-card">
+        <div id="g-bought-list">
+          <div class="empty-msg">Tap items above as you put them in your cart.</div>
+        </div>
+        <div class="cart-summary-bar" id="cart-total-bar" style="display:none;">
+          <span>Cart Total</span>
+          <span id="cart-total-val">0.000 BHD</span>
+        </div>
       </div>
     </div>
 
     <div class="status-bar" id="status-text">Connecting to Google Sheet...</div>
   </div>
 
-  <!-- CHECKOUT MODAL FOR SAVING TO HISTORY -->
-  <div class="modal-backdrop" id="checkout-modal" onclick="closeModalOnBackdrop(event)">
+  <!-- ITEM CART MODAL (OPENS WHEN ADDING AN ITEM TO CART) -->
+  <div class="modal-backdrop" id="cart-item-modal" onclick="closeModalOnBackdrop(event)">
     <div class="modal-sheet">
       <div class="modal-top">
-        <h2>Save Purchase History</h2>
-        <button class="close-modal" onclick="closeCheckoutModal()">✕</button>
+        <h2 id="modal-item-title">Add to Cart</h2>
+        <button class="close-modal" onclick="closeCartItemModal()">✕</button>
       </div>
 
-      <div class="store-field">
-        <label for="checkout-store">Store / Supermarket</label>
-        <input type="text" id="checkout-store" list="store-datalist" placeholder="e.g., Lulu, Carrefour, Alosra, Ramez" />
+      <div class="modal-hint" id="modal-item-hint" style="display:none;"></div>
+
+      <div class="modal-field">
+        <label for="modal-store">Store / Supermarket</label>
+        <input type="text" id="modal-store" list="store-datalist" placeholder="e.g., Lulu, Carrefour, Alosra, Ramez" />
         <datalist id="store-datalist"></datalist>
       </div>
 
-      <div class="section-title">Enter Item Prices (BHD)</div>
-      <div id="checkout-items-list"></div>
-
-      <div class="checkout-footer">
-        <div>
-          <div class="checkout-total-label">Receipt Total</div>
-          <div class="checkout-total-val" id="checkout-total">0.000 BHD</div>
+      <div class="modal-grid-2">
+        <div class="modal-field">
+          <label for="modal-qty">Qty</label>
+          <input type="text" id="modal-qty" value="1" placeholder="1" />
         </div>
-        <button class="save-history-btn" onclick="submitCheckout()">Save to History</button>
+        <div class="modal-field">
+          <label for="modal-price">Total Price (BHD)</label>
+          <input type="number" step="0.001" min="0" inputmode="decimal" id="modal-price" placeholder="0.000" />
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="skip-btn" onclick="confirmCartItem(true)">No Price</button>
+        <button type="button" class="save-cart-btn" onclick="confirmCartItem(false)">Put in Cart ✓</button>
       </div>
     </div>
   </div>
@@ -395,11 +428,13 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx8d5_9kO3Ioujg2mqXaDbmKFibdZpbjWTeViyZecSUHMgv7-ZO5O7_IJi290-9ODJ_-g/exec";
     const CYCLE_START_DAY = 26;
 
-    let groceries = [];
+    let groceries = []; // { id, item, qty, note, status, store, price }
     let historyStats = [];
     let knownStores = [];
     let latestBudget = null;
     let paceMode = false;
+    let activeCartItemId = null;
+    let lastUsedStore = localStorage.getItem("fh_last_store") || "";
 
     function fmtBHD(num) {
       return Number(num || 0).toFixed(3) + " BHD";
@@ -470,7 +505,12 @@
         const data = await res.json();
         latestBudget = data.budget;
         renderBudget(latestBudget);
-        groceries = data.groceries || [];
+        groceries = (data.groceries || []).map(g => ({
+          ...g,
+          qty: g.qty || "1",
+          store: g.store || "",
+          price: Number(g.price) || 0
+        }));
         historyStats = data.historyStats || [];
         knownStores = data.stores || [];
         updateStoreDatalist();
@@ -616,6 +656,7 @@
       }).join("");
     }
 
+    /* ---------------- GROCERY AUTOCOMPLETE & SUGGESTIONS ---------------- */
     function onItemInput() {
       const input = document.getElementById("g-item");
       const box = document.getElementById("g-suggestions");
@@ -651,7 +692,8 @@
     function selectSuggestion(name) {
       document.getElementById("g-item").value = name;
       document.getElementById("g-suggestions").classList.remove("show");
-      document.getElementById("g-note").focus();
+      document.getElementById("g-qty").focus();
+      document.getElementById("g-qty").select();
     }
 
     document.addEventListener("click", (e) => {
@@ -669,12 +711,14 @@
       document.getElementById("bought-count").textContent = bought.length;
       document.getElementById("bought-actions").style.display = bought.length ? "flex" : "none";
 
+      // Estimated total for pending list based on historical averages * qty
       let estTotal = 0;
       let hasAnyEst = false;
       pending.forEach(g => {
         const stat = getItemStat(g.item);
+        const qNum = parseFloat(g.qty) || 1;
         if (stat && stat.avgPrice > 0) {
-          estTotal += stat.avgPrice;
+          estTotal += stat.avgPrice * qNum;
           hasAnyEst = true;
         }
       });
@@ -690,59 +734,200 @@
       const pendingEl = document.getElementById("g-pending-list");
       pendingEl.innerHTML = pending.length
         ? pending.map(g => groceryRowHTML(g, false)).join("")
-        : `<div class="empty-msg">All items bought! Nothing left to buy.</div>`;
+        : `<div class="empty-msg">All items in cart! Nothing left to buy.</div>`;
 
       const boughtEl = document.getElementById("g-bought-list");
       boughtEl.innerHTML = bought.length
         ? bought.map(g => groceryRowHTML(g, true)).join("")
         : `<div class="empty-msg">Tap items above as you put them in your cart.</div>`;
+
+      // Cart live total
+      const cartBar = document.getElementById("cart-total-bar");
+      if (bought.length > 0) {
+        const cartSum = bought.reduce((acc, g) => acc + (Number(g.price) || 0), 0);
+        cartBar.style.display = "flex";
+        document.getElementById("cart-total-val").textContent = fmtBHD(cartSum);
+      } else {
+        cartBar.style.display = "none";
+      }
     }
 
     function groceryRowHTML(g, isBought) {
-      const stat = getItemStat(g.item);
-      const avgBadge = (stat && stat.avgPrice > 0)
-        ? `<span class="groc-avg-badge">Avg: ${Number(stat.avgPrice).toFixed(3)}</span>`
-        : "";
+      const qtyStr = String(g.qty || "1").trim();
+      const qtyBadge = qtyStr && qtyStr !== "1" ? `<span class="qty-tag">×${escapeHTML(qtyStr)}</span>` : "";
 
-      return `
-        <div class="groc-item ${isBought ? 'bought' : ''}" onclick="toggleGrocery('${g.id}')">
-          <div class="groc-left">
-            <div class="checkbox">${isBought ? '✓' : ''}</div>
-            <div>
-              <div class="groc-title">${escapeHTML(g.item)}</div>
-              ${g.note ? `<div class="groc-note">${escapeHTML(g.note)}</div>` : ''}
+      if (!isBought) {
+        const stat = getItemStat(g.item);
+        const avgBadge = (stat && stat.avgPrice > 0)
+          ? `<span class="groc-avg-badge">Avg: ${Number(stat.avgPrice).toFixed(3)}</span>`
+          : "";
+
+        return `
+          <div class="groc-item" onclick="handleGroceryTap('${g.id}')">
+            <div class="groc-left">
+              <div class="checkbox"></div>
+              <div>
+                <div class="groc-title">${escapeHTML(g.item)}${qtyBadge}</div>
+                ${g.note ? `<div class="groc-note">${escapeHTML(g.note)}</div>` : ''}
+              </div>
+            </div>
+            <div class="groc-right">${avgBadge}</div>
+          </div>
+        `;
+      } else {
+        const subParts = [];
+        if (qtyStr) subParts.push(`Qty: ${escapeHTML(qtyStr)}`);
+        if (g.store) subParts.push(escapeHTML(g.store));
+        if (g.note) subParts.push(escapeHTML(g.note));
+
+        const priceBadge = (Number(g.price) > 0)
+          ? `<span class="groc-paid-badge">${fmtBHD(g.price)}</span>`
+          : `<span class="groc-avg-badge">No price</span>`;
+
+        return `
+          <div class="groc-item bought" onclick="handleGroceryTap('${g.id}')">
+            <div class="groc-left">
+              <div class="checkbox">✓</div>
+              <div>
+                <div class="groc-title">${escapeHTML(g.item)}</div>
+                ${subParts.length ? `<div class="groc-note">${subParts.join(" · ")}</div>` : ''}
+              </div>
+            </div>
+            <div class="groc-right" onclick="event.stopPropagation()">
+              ${priceBadge}
+              <button type="button" class="edit-cart-btn" onclick="openCartItemModal('${g.id}')">Edit</button>
             </div>
           </div>
-          ${avgBadge}
-        </div>
-      `;
+        `;
+      }
     }
 
     async function addGrocery(e) {
       e.preventDefault();
       const itemInput = document.getElementById("g-item");
+      const qtyInput = document.getElementById("g-qty");
       const noteInput = document.getElementById("g-note");
+
       const item = itemInput.value.trim();
+      const qty = qtyInput.value.trim() || "1";
       const note = noteInput.value.trim();
       if (!item) return;
 
       document.getElementById("g-suggestions").classList.remove("show");
-      const newItem = { id: String(Date.now()), item, note, status: "Pending" };
+      const newItem = {
+        id: String(Date.now()),
+        item,
+        qty,
+        note,
+        status: "Pending",
+        store: "",
+        price: 0
+      };
       groceries.push(newItem);
       itemInput.value = "";
+      qtyInput.value = "1";
       noteInput.value = "";
       renderGroceries();
 
       await sendPost({ action: "addGrocery", ...newItem });
     }
 
-    async function toggleGrocery(id) {
+    function handleGroceryTap(id) {
       const target = groceries.find(g => g.id === id);
       if (!target) return;
-      target.status = target.status === "Bought" ? "Pending" : "Bought";
+
+      if (target.status !== "Bought") {
+        // Opening prompt to enter Store, Qty, and Price when adding into cart
+        openCartItemModal(id);
+      } else {
+        // Tapping a bought item moves it back to Pending
+        target.status = "Pending";
+        renderGroceries();
+        sendPost({
+          action: "updateCartItem",
+          id: target.id,
+          status: "Pending",
+          qty: target.qty,
+          store: target.store,
+          price: target.price
+        });
+      }
+    }
+
+    /* ---------------- ADD-TO-CART ITEM MODAL ---------------- */
+    function updateStoreDatalist() {
+      const dl = document.getElementById("store-datalist");
+      dl.innerHTML = knownStores.map(s => `<option value="${escapeAttr(s)}"></option>`).join("");
+    }
+
+    function openCartItemModal(id) {
+      const target = groceries.find(g => g.id === id);
+      if (!target) return;
+
+      activeCartItemId = id;
+      document.getElementById("modal-item-title").textContent = target.item;
+
+      const stat = getItemStat(target.item);
+      const hintEl = document.getElementById("modal-item-hint");
+      if (stat && stat.avgPrice > 0) {
+        hintEl.style.display = "block";
+        hintEl.textContent = `History avg: ${fmtBHD(stat.avgPrice)}${stat.lastStore ? ' · Last bought at ' + stat.lastStore : ''}`;
+      } else {
+        hintEl.style.display = "none";
+      }
+
+      document.getElementById("modal-store").value = target.store || lastUsedStore || (stat && stat.lastStore) || "";
+      document.getElementById("modal-qty").value = target.qty || "1";
+      document.getElementById("modal-price").value = target.price > 0 ? Number(target.price).toFixed(3) : "";
+
+      document.getElementById("cart-item-modal").classList.add("open");
+      setTimeout(() => document.getElementById("modal-price").focus(), 100);
+    }
+
+    function closeCartItemModal() {
+      document.getElementById("cart-item-modal").classList.remove("open");
+      activeCartItemId = null;
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === "cart-item-modal") closeCartItemModal();
+    }
+
+    async function confirmCartItem(skipPrice) {
+      if (!activeCartItemId) return;
+      const target = groceries.find(g => g.id === activeCartItemId);
+      if (!target) return;
+
+      const store = document.getElementById("modal-store").value.trim();
+      const qty = document.getElementById("modal-qty").value.trim() || "1";
+      const rawPrice = parseFloat(document.getElementById("modal-price").value);
+      const price = (!skipPrice && !isNaN(rawPrice) && rawPrice >= 0) ? Number(rawPrice.toFixed(3)) : 0;
+
+      target.status = "Bought";
+      target.store = store;
+      target.qty = qty;
+      target.price = price;
+
+      if (store) {
+        lastUsedStore = store;
+        localStorage.setItem("fh_last_store", store);
+        if (!knownStores.some(s => normalizeKey(s) === normalizeKey(store))) {
+          knownStores.push(store);
+          updateStoreDatalist();
+        }
+      }
+
+      closeCartItemModal();
       renderGroceries();
 
-      await sendPost({ action: "toggleGrocery", id: target.id, status: target.status });
+      await sendPost({
+        action: "updateCartItem",
+        id: target.id,
+        status: "Bought",
+        qty: target.qty,
+        store: target.store,
+        price: target.price
+      });
     }
 
     async function discardBought() {
@@ -753,93 +938,38 @@
       await sendPost({ action: "discardBought" });
     }
 
-    function updateStoreDatalist() {
-      const dl = document.getElementById("store-datalist");
-      dl.innerHTML = knownStores.map(s => `<option value="${escapeAttr(s)}"></option>`).join("");
-    }
-
-    function openCheckoutModal() {
+    async function saveCartToHistory() {
       const bought = groceries.filter(g => g.status === "Bought");
       if (!bought.length) return;
 
-      const listEl = document.getElementById("checkout-items-list");
-      listEl.innerHTML = bought.map(g => {
-        const stat = getItemStat(g.item);
-        const hint = (stat && stat.avgPrice > 0)
-          ? `Avg: ${fmtBHD(stat.avgPrice)}${stat.lastStore ? ' · ' + escapeHTML(stat.lastStore) : ''}`
-          : (g.note ? escapeHTML(g.note) : "First time logging price");
-
-        return `
-          <div class="checkout-row" data-id="${g.id}">
-            <div>
-              <div class="checkout-item-name">${escapeHTML(g.item)}${g.note ? ` <span style="font-weight:400;color:var(--muted);">(${escapeHTML(g.note)})</span>` : ''}</div>
-              <div class="checkout-item-sub">${hint}</div>
-            </div>
-            <input type="number" step="0.001" min="0" inputmode="decimal"
-                   class="price-input" placeholder="0.000"
-                   oninput="recalcCheckoutTotal()" />
-          </div>
-        `;
-      }).join("");
-
-      recalcCheckoutTotal();
-      document.getElementById("checkout-modal").classList.add("open");
-    }
-
-    function closeCheckoutModal() {
-      document.getElementById("checkout-modal").classList.remove("open");
-    }
-
-    function closeModalOnBackdrop(e) {
-      if (e.target.id === "checkout-modal") closeCheckoutModal();
-    }
-
-    function recalcCheckoutTotal() {
-      let sum = 0;
-      document.querySelectorAll("#checkout-items-list .price-input").forEach(inp => {
-        const v = parseFloat(inp.value);
-        if (!isNaN(v) && v > 0) sum += v;
-      });
-      document.getElementById("checkout-total").textContent = fmtBHD(sum);
-    }
-
-    async function submitCheckout() {
-      const store = document.getElementById("checkout-store").value.trim();
-      const rows = document.querySelectorAll("#checkout-items-list .checkout-row");
       const todayStr = new Date().toISOString().split("T")[0];
-      const archivedItems = [];
+      const archivedItems = bought.map(g => ({
+        id: g.id,
+        date: todayStr,
+        item: g.item,
+        qty: g.qty || "1",
+        note: g.note || "",
+        store: g.store || "",
+        price: Number(g.price) || 0
+      }));
 
-      rows.forEach(row => {
-        const id = row.getAttribute("data-id");
-        const groc = groceries.find(g => g.id === id);
-        if (!groc) return;
-        const priceVal = parseFloat(row.querySelector(".price-input").value);
-        const price = (!isNaN(priceVal) && priceVal >= 0) ? Number(priceVal.toFixed(3)) : 0;
-
-        archivedItems.push({
-          id: groc.id,
-          date: todayStr,
-          item: groc.item,
-          note: groc.note || "",
-          store: store,
-          price: price
-        });
-      });
-
+      // Optimistically update local historyStats so averages reflect immediately
       archivedItems.forEach(entry => {
         if (entry.price > 0) {
+          const qNum = parseFloat(entry.qty) || 1;
+          const unitPrice = entry.price / (qNum > 0 ? qNum : 1);
           const existing = getItemStat(entry.item);
           if (existing) {
-            const totalSum = existing.avgPrice * existing.count + entry.price;
+            const totalSum = existing.avgPrice * existing.count + unitPrice;
             existing.count += 1;
             existing.avgPrice = totalSum / existing.count;
-            existing.lastPrice = entry.price;
+            existing.lastPrice = unitPrice;
             if (entry.store) existing.lastStore = entry.store;
           } else {
             historyStats.push({
               name: entry.item,
-              avgPrice: entry.price,
-              lastPrice: entry.price,
+              avgPrice: unitPrice,
+              lastPrice: unitPrice,
               lastStore: entry.store,
               count: 1
             });
@@ -847,19 +977,12 @@
         }
       });
 
-      if (store && !knownStores.some(s => normalizeKey(s) === normalizeKey(store))) {
-        knownStores.push(store);
-        updateStoreDatalist();
-      }
-
       const archivedIds = new Set(archivedItems.map(a => a.id));
       groceries = groceries.filter(g => !archivedIds.has(g.id));
-
-      closeCheckoutModal();
       renderGroceries();
 
       const statusEl = document.getElementById("status-text");
-      statusEl.textContent = "Saving purchase to Grocery_History...";
+      statusEl.textContent = "Saving cart to Grocery_History...";
       await sendPost({ action: "archiveBought", items: archivedItems });
       statusEl.textContent = "Saved to Grocery_History ✓";
     }
