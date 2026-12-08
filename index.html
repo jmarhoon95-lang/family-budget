@@ -137,8 +137,9 @@
     .cat-pace-expected { font-size: 11px; opacity: 0.85; }
     .cat-pace-diff { font-weight: 700; }
 
-    /* Grocery Form */
-    .grocery-form { display: flex; flex-direction: column; gap: 8px; }
+    /* Grocery Form & Autocomplete */
+    .grocery-form { display: flex; flex-direction: column; gap: 8px; position: relative; }
+    .input-wrap { position: relative; }
     .grocery-form input {
       width: 100%; padding: 12px; border: 1px solid var(--border);
       border-radius: 10px; font-size: 15px; outline: none; unicode-bidi: plaintext;
@@ -151,13 +152,35 @@
     }
     .add-btn:active { opacity: 0.85; }
 
+    .suggestions-box {
+      display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px);
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12); z-index: 25;
+      max-height: 210px; overflow-y: auto;
+    }
+    .suggestions-box.show { display: block; }
+    .sug-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer;
+      gap: 8px;
+    }
+    .sug-item:last-child { border-bottom: none; }
+    .sug-item:active, .sug-item:hover { background: var(--bg); }
+    .sug-name { font-size: 14px; font-weight: 600; unicode-bidi: plaintext; }
+    .sug-meta { font-size: 11px; color: var(--primary); font-weight: 600; text-align: right; white-space: nowrap; }
+
     /* Grocery Items */
+    .est-pill {
+      font-size: 11px; font-weight: 700; color: var(--primary);
+      background: var(--primary-light); padding: 2px 8px; border-radius: 99px;
+    }
     .groc-item {
-      display: flex; align-items: center; gap: 12px; padding: 12px 0;
-      border-bottom: 1px solid var(--border); cursor: pointer; user-select: none;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; user-select: none;
     }
     .groc-item:last-child { border-bottom: none; padding-bottom: 0; }
     .groc-item:first-child { padding-top: 0; }
+    .groc-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .checkbox {
       width: 24px; height: 24px; border-radius: 6px; border: 2px solid #cbd5e1;
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
@@ -167,12 +190,78 @@
     .groc-item.bought .groc-title { text-decoration: line-through; color: var(--muted); }
     .groc-title { font-size: 15px; font-weight: 600; unicode-bidi: plaintext; }
     .groc-note { font-size: 12px; color: var(--muted); margin-top: 2px; unicode-bidi: plaintext; }
-
-    .bought-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .clear-btn {
-      background: none; border: none; color: var(--red); font-size: 12px;
-      font-weight: 700; cursor: pointer;
+    .groc-avg-badge {
+      font-size: 11px; font-weight: 600; color: var(--muted);
+      background: var(--bg); border: 1px solid var(--border);
+      padding: 3px 7px; border-radius: 6px; white-space: nowrap; flex-shrink: 0;
     }
+
+    .bought-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .bought-actions { display: flex; align-items: center; gap: 10px; }
+    .discard-btn {
+      background: none; border: none; color: var(--muted); font-size: 12px;
+      font-weight: 600; cursor: pointer; text-decoration: underline;
+    }
+    .checkout-btn {
+      background: var(--green); color: #fff; border: none; border-radius: 8px;
+      padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .checkout-btn:active { opacity: 0.85; }
+
+    /* Checkout Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      z-index: 50; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: var(--card); width: 100%; max-width: 540px;
+      border-radius: 20px 20px 0 0; padding: 20px 16px 28px;
+      max-height: 88vh; overflow-y: auto;
+      box-shadow: 0 -8px 30px rgba(0,0,0,0.18);
+    }
+    .modal-top {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .modal-top h2 { font-size: 17px; font-weight: 700; }
+    .close-modal {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 4px 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .store-field { margin-bottom: 14px; }
+    .store-field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; }
+    .store-field input {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 15px; outline: none; unicode-bidi: plaintext;
+    }
+    .store-field input:focus { border-color: var(--primary); }
+
+    .checkout-row {
+      display: grid; grid-template-columns: 1fr 110px; gap: 10px; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .checkout-row:last-child { border-bottom: none; }
+    .checkout-item-name { font-size: 14px; font-weight: 600; unicode-bidi: plaintext; }
+    .checkout-item-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .price-input {
+      width: 100%; padding: 9px 10px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 14px; font-weight: 600; text-align: right; outline: none;
+    }
+    .price-input:focus { border-color: var(--primary); }
+
+    .checkout-footer {
+      margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .checkout-total-label { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .checkout-total-val { font-size: 18px; font-weight: 800; color: var(--text); }
+    .save-history-btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 10px;
+      padding: 12px 20px; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .save-history-btn:active { opacity: 0.85; }
+
     .empty-msg { text-align: center; color: var(--muted); font-size: 13px; padding: 14px 0; }
     .status-bar { text-align: center; font-size: 11px; color: var(--muted); margin-top: 6px; }
   </style>
@@ -194,7 +283,7 @@
   </header>
 
   <div class="container">
-    <!-- TAB 1: BUDGET VIEW -->
+    <!-- TAB 1: BUDGET VIEW (UNTOUCHED) -->
     <div id="view-budget" class="view active">
       <div class="section-title" id="hero-section-title">Monthly Available Budget</div>
       <div class="card hero">
@@ -240,8 +329,11 @@
     <div id="view-grocery" class="view">
       <div class="section-title">Add to Grocery List</div>
       <div class="card">
-        <form class="grocery-form" onsubmit="addGrocery(event)">
-          <input type="text" id="g-item" placeholder="Item name (e.g., حليب، دجاج، Milk)" required />
+        <form class="grocery-form" onsubmit="addGrocery(event)" autocomplete="off">
+          <div class="input-wrap">
+            <input type="text" id="g-item" placeholder="Item name (e.g., حليب، دجاج، Milk)" oninput="onItemInput()" onfocus="onItemInput()" required />
+            <div class="suggestions-box" id="g-suggestions"></div>
+          </div>
           <div class="form-row">
             <input type="text" id="g-note" placeholder="Qty / Note (optional)" />
             <button type="submit" class="add-btn">+ Add</button>
@@ -249,21 +341,54 @@
         </form>
       </div>
 
-      <div class="section-title">To Buy (<span id="to-buy-count">0</span>)</div>
+      <div class="section-header">
+        <span class="section-title">To Buy (<span id="to-buy-count">0</span>)</span>
+        <span class="est-pill" id="to-buy-est" style="display:none;">Est: 0.000 BHD</span>
+      </div>
       <div class="card" id="g-pending-list">
         <div class="empty-msg">Nothing on the list yet!</div>
       </div>
 
       <div class="bought-header">
         <span class="section-title" style="margin:0;">In Cart / Bought (<span id="bought-count">0</span>)</span>
-        <button class="clear-btn" onclick="clearBought()">Clear Done</button>
+        <div class="bought-actions" id="bought-actions" style="display:none;">
+          <button class="discard-btn" onclick="discardBought()">Discard</button>
+          <button class="checkout-btn" onclick="openCheckoutModal()">Save & Finish</button>
+        </div>
       </div>
       <div class="card" id="g-bought-list">
-        <div class="empty-msg">No checked items.</div>
+        <div class="empty-msg">Tap items above as you put them in your cart.</div>
       </div>
     </div>
 
     <div class="status-bar" id="status-text">Connecting to Google Sheet...</div>
+  </div>
+
+  <!-- CHECKOUT MODAL FOR SAVING TO HISTORY -->
+  <div class="modal-backdrop" id="checkout-modal" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <h2>Save Purchase History</h2>
+        <button class="close-modal" onclick="closeCheckoutModal()">✕</button>
+      </div>
+
+      <div class="store-field">
+        <label for="checkout-store">Store / Supermarket</label>
+        <input type="text" id="checkout-store" list="store-datalist" placeholder="e.g., Lulu, Carrefour, Alosra, Ramez" />
+        <datalist id="store-datalist"></datalist>
+      </div>
+
+      <div class="section-title">Enter Item Prices (BHD)</div>
+      <div id="checkout-items-list"></div>
+
+      <div class="checkout-footer">
+        <div>
+          <div class="checkout-total-label">Receipt Total</div>
+          <div class="checkout-total-val" id="checkout-total">0.000 BHD</div>
+        </div>
+        <button class="save-history-btn" onclick="submitCheckout()">Save to History</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -271,6 +396,8 @@
     const CYCLE_START_DAY = 26;
 
     let groceries = [];
+    let historyStats = [];
+    let knownStores = [];
     let latestBudget = null;
     let paceMode = false;
 
@@ -278,7 +405,16 @@
       return Number(num || 0).toFixed(3) + " BHD";
     }
 
-    // Calculate billing cycle (26th of month to 25th of next month)
+    function normalizeKey(str) {
+      return String(str || "").trim().toLowerCase();
+    }
+
+    function getItemStat(itemName) {
+      const key = normalizeKey(itemName);
+      if (!key) return null;
+      return historyStats.find(h => normalizeKey(h.name) === key) || null;
+    }
+
     function getCycleInfo() {
       const now = new Date();
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -323,8 +459,6 @@
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.getElementById("tab-" + tab).classList.add("active");
       document.getElementById("view-" + tab).classList.add("active");
-
-      // Show Pace toggle button only on Budget tab
       document.getElementById("pace-toggle-btn").style.display = tab === "budget" ? "inline-block" : "none";
     }
 
@@ -337,6 +471,9 @@
         latestBudget = data.budget;
         renderBudget(latestBudget);
         groceries = data.groceries || [];
+        historyStats = data.historyStats || [];
+        knownStores = data.stores || [];
+        updateStoreDatalist();
         renderGroceries();
         const now = new Date();
         statusEl.textContent = "Last updated: " + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -353,7 +490,7 @@
       const barEl = document.getElementById("b-main-bar");
 
       const expectedSpent = b.totalBudget * cycle.ratio;
-      const paceDiff = expectedSpent - b.totalSpent; // positive = ahead (saved), negative = behind (overspent)
+      const paceDiff = expectedSpent - b.totalSpent;
 
       document.getElementById("b-cycle-dates").textContent = cycle.label;
       barEl.style.width = pct + "%";
@@ -441,7 +578,7 @@
 
         if (cycle) {
           const catAllowedToday = c.budget * cycle.ratio;
-          const catPaceDiff = catAllowedToday - c.spent; // positive = ahead, negative = behind
+          const catPaceDiff = catAllowedToday - c.spent;
           const isAhead = catPaceDiff >= 0;
 
           if (paceMode) {
@@ -479,6 +616,50 @@
       }).join("");
     }
 
+    function onItemInput() {
+      const input = document.getElementById("g-item");
+      const box = document.getElementById("g-suggestions");
+      const q = normalizeKey(input.value);
+
+      if (!q || !historyStats.length) {
+        box.classList.remove("show");
+        return;
+      }
+
+      const matches = historyStats
+        .filter(h => normalizeKey(h.name).includes(q))
+        .slice(0, 6);
+
+      if (!matches.length) {
+        box.classList.remove("show");
+        return;
+      }
+
+      box.innerHTML = matches.map(m => {
+        const avgText = m.avgPrice > 0 ? `Avg: ${fmtBHD(m.avgPrice)}` : "No price yet";
+        const storeText = m.lastStore ? ` · ${escapeHTML(m.lastStore)}` : "";
+        return `
+          <div class="sug-item" onmousedown="selectSuggestion('${escapeAttr(m.name)}')">
+            <span class="sug-name">${escapeHTML(m.name)}</span>
+            <span class="sug-meta">${avgText}${storeText}</span>
+          </div>
+        `;
+      }).join("");
+      box.classList.add("show");
+    }
+
+    function selectSuggestion(name) {
+      document.getElementById("g-item").value = name;
+      document.getElementById("g-suggestions").classList.remove("show");
+      document.getElementById("g-note").focus();
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".input-wrap")) {
+        document.getElementById("g-suggestions").classList.remove("show");
+      }
+    });
+
     function renderGroceries() {
       const pending = groceries.filter(g => g.status !== "Bought");
       const bought = groceries.filter(g => g.status === "Bought");
@@ -486,6 +667,25 @@
       document.getElementById("groc-badge").textContent = pending.length;
       document.getElementById("to-buy-count").textContent = pending.length;
       document.getElementById("bought-count").textContent = bought.length;
+      document.getElementById("bought-actions").style.display = bought.length ? "flex" : "none";
+
+      let estTotal = 0;
+      let hasAnyEst = false;
+      pending.forEach(g => {
+        const stat = getItemStat(g.item);
+        if (stat && stat.avgPrice > 0) {
+          estTotal += stat.avgPrice;
+          hasAnyEst = true;
+        }
+      });
+
+      const estEl = document.getElementById("to-buy-est");
+      if (hasAnyEst && pending.length > 0) {
+        estEl.style.display = "inline-block";
+        estEl.textContent = `Est: ~${fmtBHD(estTotal)}`;
+      } else {
+        estEl.style.display = "none";
+      }
 
       const pendingEl = document.getElementById("g-pending-list");
       pendingEl.innerHTML = pending.length
@@ -499,13 +699,21 @@
     }
 
     function groceryRowHTML(g, isBought) {
+      const stat = getItemStat(g.item);
+      const avgBadge = (stat && stat.avgPrice > 0)
+        ? `<span class="groc-avg-badge">Avg: ${Number(stat.avgPrice).toFixed(3)}</span>`
+        : "";
+
       return `
         <div class="groc-item ${isBought ? 'bought' : ''}" onclick="toggleGrocery('${g.id}')">
-          <div class="checkbox">${isBought ? '✓' : ''}</div>
-          <div>
-            <div class="groc-title">${escapeHTML(g.item)}</div>
-            ${g.note ? `<div class="groc-note">${escapeHTML(g.note)}</div>` : ''}
+          <div class="groc-left">
+            <div class="checkbox">${isBought ? '✓' : ''}</div>
+            <div>
+              <div class="groc-title">${escapeHTML(g.item)}</div>
+              ${g.note ? `<div class="groc-note">${escapeHTML(g.note)}</div>` : ''}
+            </div>
           </div>
+          ${avgBadge}
         </div>
       `;
     }
@@ -518,6 +726,7 @@
       const note = noteInput.value.trim();
       if (!item) return;
 
+      document.getElementById("g-suggestions").classList.remove("show");
       const newItem = { id: String(Date.now()), item, note, status: "Pending" };
       groceries.push(newItem);
       itemInput.value = "";
@@ -536,12 +745,123 @@
       await sendPost({ action: "toggleGrocery", id: target.id, status: target.status });
     }
 
-    async function clearBought() {
+    async function discardBought() {
       if (!groceries.some(g => g.status === "Bought")) return;
       groceries = groceries.filter(g => g.status !== "Bought");
       renderGroceries();
 
-      await sendPost({ action: "clearBought" });
+      await sendPost({ action: "discardBought" });
+    }
+
+    function updateStoreDatalist() {
+      const dl = document.getElementById("store-datalist");
+      dl.innerHTML = knownStores.map(s => `<option value="${escapeAttr(s)}"></option>`).join("");
+    }
+
+    function openCheckoutModal() {
+      const bought = groceries.filter(g => g.status === "Bought");
+      if (!bought.length) return;
+
+      const listEl = document.getElementById("checkout-items-list");
+      listEl.innerHTML = bought.map(g => {
+        const stat = getItemStat(g.item);
+        const hint = (stat && stat.avgPrice > 0)
+          ? `Avg: ${fmtBHD(stat.avgPrice)}${stat.lastStore ? ' · ' + escapeHTML(stat.lastStore) : ''}`
+          : (g.note ? escapeHTML(g.note) : "First time logging price");
+
+        return `
+          <div class="checkout-row" data-id="${g.id}">
+            <div>
+              <div class="checkout-item-name">${escapeHTML(g.item)}${g.note ? ` <span style="font-weight:400;color:var(--muted);">(${escapeHTML(g.note)})</span>` : ''}</div>
+              <div class="checkout-item-sub">${hint}</div>
+            </div>
+            <input type="number" step="0.001" min="0" inputmode="decimal"
+                   class="price-input" placeholder="0.000"
+                   oninput="recalcCheckoutTotal()" />
+          </div>
+        `;
+      }).join("");
+
+      recalcCheckoutTotal();
+      document.getElementById("checkout-modal").classList.add("open");
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById("checkout-modal").classList.remove("open");
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === "checkout-modal") closeCheckoutModal();
+    }
+
+    function recalcCheckoutTotal() {
+      let sum = 0;
+      document.querySelectorAll("#checkout-items-list .price-input").forEach(inp => {
+        const v = parseFloat(inp.value);
+        if (!isNaN(v) && v > 0) sum += v;
+      });
+      document.getElementById("checkout-total").textContent = fmtBHD(sum);
+    }
+
+    async function submitCheckout() {
+      const store = document.getElementById("checkout-store").value.trim();
+      const rows = document.querySelectorAll("#checkout-items-list .checkout-row");
+      const todayStr = new Date().toISOString().split("T")[0];
+      const archivedItems = [];
+
+      rows.forEach(row => {
+        const id = row.getAttribute("data-id");
+        const groc = groceries.find(g => g.id === id);
+        if (!groc) return;
+        const priceVal = parseFloat(row.querySelector(".price-input").value);
+        const price = (!isNaN(priceVal) && priceVal >= 0) ? Number(priceVal.toFixed(3)) : 0;
+
+        archivedItems.push({
+          id: groc.id,
+          date: todayStr,
+          item: groc.item,
+          note: groc.note || "",
+          store: store,
+          price: price
+        });
+      });
+
+      archivedItems.forEach(entry => {
+        if (entry.price > 0) {
+          const existing = getItemStat(entry.item);
+          if (existing) {
+            const totalSum = existing.avgPrice * existing.count + entry.price;
+            existing.count += 1;
+            existing.avgPrice = totalSum / existing.count;
+            existing.lastPrice = entry.price;
+            if (entry.store) existing.lastStore = entry.store;
+          } else {
+            historyStats.push({
+              name: entry.item,
+              avgPrice: entry.price,
+              lastPrice: entry.price,
+              lastStore: entry.store,
+              count: 1
+            });
+          }
+        }
+      });
+
+      if (store && !knownStores.some(s => normalizeKey(s) === normalizeKey(store))) {
+        knownStores.push(store);
+        updateStoreDatalist();
+      }
+
+      const archivedIds = new Set(archivedItems.map(a => a.id));
+      groceries = groceries.filter(g => !archivedIds.has(g.id));
+
+      closeCheckoutModal();
+      renderGroceries();
+
+      const statusEl = document.getElementById("status-text");
+      statusEl.textContent = "Saving purchase to Grocery_History...";
+      await sendPost({ action: "archiveBought", items: archivedItems });
+      statusEl.textContent = "Saved to Grocery_History ✓";
     }
 
     async function sendPost(payload) {
@@ -559,6 +879,10 @@
 
     function escapeHTML(str) {
       return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/['"\\]/g, m => ({ "'":"&#39;", '"':"&quot;", "\\":"\\\\" }[m]));
     }
 
     loadData();
